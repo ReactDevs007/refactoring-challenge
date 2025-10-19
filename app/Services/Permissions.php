@@ -20,12 +20,25 @@ class Permissions
         return $this->permissions;
     }
 
+    public function has(string $permission): bool
+    {
+        if (in_array(self::ALL, $this->permissions)) {
+            return true;
+        }
+
+        if ($permission === self::ALL) {
+            return count($this->permissions) > 0;
+        }
+
+        return in_array($permission, $this->permissions);
+    }
+
     public static function create(array $permissions): self
     {
         return new self($permissions);
     }
 
-    public static function serialize($permissions)
+    public static function serialize($permissions): string
     {
         if ($permissions instanceof self) {
             return serialize($permissions);
@@ -33,20 +46,20 @@ class Permissions
         return serialize(new self($permissions));
     }
 
-    public static function fromString($data)
+    public static function fromString(?string $data): self
     {
         if (empty($data)) {
             return new self([]);
         }
 
         $unserialized = @unserialize($data);
-        if ($unserialized !== false) {
-            if ($unserialized instanceof self) {
-                return $unserialized;
-            }
-            if (is_array($unserialized)) {
-                return new self($unserialized);
-            }
+        
+        if ($unserialized instanceof self) {
+            return $unserialized;
+        }
+        
+        if (is_array($unserialized)) {
+            return new self($unserialized);
         }
 
         return new self([]);
